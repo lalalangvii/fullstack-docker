@@ -12,7 +12,7 @@ const pool = mysql.createPool({
   host: process.env.DB_HOST || 'localhost',
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_DATABASE || 'test',
+  database: process.env.DB_NAME || 'test',
   port: Number(process.env.DB_PORT || 3306),
   waitForConnections: true,
   connectionLimit: 10,
@@ -23,9 +23,9 @@ app.get('/health', async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT 1 AS ok');
     res.json({ status: 'ok', db: rows[0].ok === 1 });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ status: 'error', message: error.message });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ status: 'error', message: e.message });
   }
 });
 
@@ -33,13 +33,11 @@ app.get('/attractions', async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT * FROM attraction');
     res.json(rows);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ status: 'error', message: error.message });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'Internal Server Error' });
   }
 });
 
 const port = Number(process.env.PORT || 3001);
-app.listen(port, () =>
-  console.log(`API listening on http://localhost:${port}`)
-);
+app.listen(port, () => console.log(`API listening on http://localhost:${port}`));
